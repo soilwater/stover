@@ -23,7 +23,7 @@ Labels are PNG files with one value per pixel: 0 soil, 1 plant (green canopy), 2
 Please cite the paper when you use the apps, the model, or the dataset:
 
 > Patrignani, A., Bisheh, M., & Nahitiya, D. (in press). Segmenting crop residue, canopy, and soil in field images:
-> An open dataset and the Stover tool. *Agronomy Journal*.
+> An open dataset and the Stover tool. *Agronomy Journal*. https://doi.org/10.1002/agj2.70657
 
 ## License
 
