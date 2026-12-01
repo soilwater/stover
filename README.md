@@ -11,8 +11,8 @@ reports residue cover, canopy cover, and total ground cover.
   [dataset-v1](https://github.com/soilwater/stover/releases/tag/dataset-v1), also on
   [Hugging Face](https://huggingface.co/datasets/apatrig/stover)
 - **Model:** the trained U-Net (ONNX) on [Hugging Face](https://huggingface.co/apatrig/stover-unet)
-- **Dataset v1:** 3,510 images at 512 x 512 with labels, a lighter version:
-  [dataset-v1](https://github.com/soilwater/stover/releases/tag/dataset-v1)
+- **Pilot dataset:** 3,510 images at 512 x 512 with labels, an earlier and lighter version:
+  [dataset-pilot](https://github.com/soilwater/stover/releases/tag/dataset-pilot)
 - **Sample:** 100 images from dataset v1 in `dataset_sample/`, also in the online
   [Dataset Explorer](https://soilwater.github.io/stover/app/dataset.html)
 
@@ -27,7 +27,7 @@ Please cite the paper when you use the apps, the model, or the dataset:
 
 ## License
 
-The apps are licensed under the MIT License (see `LICENSE`). The model and dataset v2, including the sample in
+The apps are licensed under the MIT License (see `LICENSE`). The model and dataset v1, including the sample in
 `dataset_sample/`, are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Please cite the paper when you use them.
 For questions or collaborations, write to andrespatrignani@ksu.edu.
