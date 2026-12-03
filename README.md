@@ -27,7 +27,9 @@ Please cite the paper when you use the apps, the model, or the dataset:
 
 ## License
 
-The apps are licensed under the MIT License (see `LICENSE`). The model and dataset v1, including the sample in
-`dataset_sample/`, are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The web app is licensed under the MIT License (see `LICENSE`). The Windows app and the v2.0 model are licensed under
+the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). The v1.0 model
+and dataset v1, including the sample in `dataset_sample/`, are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Please cite the paper when you use them.
 For questions or collaborations, write to andrespatrignani@ksu.edu.

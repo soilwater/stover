@@ -7,9 +7,8 @@
 'use strict';
 
 // ── Constants ─────────────────────────────────────────────────────────
-const VERSION          = '1.0.0';
-const MODEL_VERSION    = '20261122';   // date-stamp of the deployed U-Net (shown in the PDF report)
-const MODEL_URL        = './model.onnx';
+const VERSION          = '1.1.0';
+const MODELS           = { 'v2.0': './model.onnx', 'v1.0': './model_v1.0.onnx' };   // model menu; the first is the default
 const NET_SIDE         = 1024;  // model input/output side (~1 mm per pixel for a 1 m x 1 m frame)
 const DISPLAY_MAX_SIDE = 800;   // px — on-screen preview cap (longest side)
 const THUMB_MAX_SIDE   = 96;    // px — thumbnail size in results table
@@ -36,6 +35,7 @@ const state = {
   pendingZip:    null,        // { blob, name }
   pendingPdf:    null,        // { blob, name }
   session:       null,        // ORT InferenceSession
+  modelName:     Object.keys(MODELS)[0],   // model in use (shown in the PDF report)
   modelReady:    false,
   backend:       '',          // 'webgpu' | 'wasm' — active execution provider
   threads:       1,           // WASM thread count (>1 requires cross-origin isolation)
@@ -49,6 +49,7 @@ const dom = {
   loadBtn:        $('load-images-btn'),
   loadLabel:      $('load-label'),
   modelStatus:    $('model-status'),
+  modelSelect:    $('model-select'),
   fileInput:      $('file-input'),
   prevBtn:        $('prev-btn'),
   nextBtn:        $('next-btn'),
@@ -187,6 +188,11 @@ function readExifAsync(file) {
 // ── Model ─────────────────────────────────────────────────────────────
 
 async function initModel() {
+  state.modelReady = false;
+  dom.modelSelect.disabled = true;
+  dom.modelStatus.textContent = 'Loading classification model…';
+  dom.modelStatus.classList.remove('mpx-low', 'mpx-high');
+  updateNavEnabled();
   try {
     if (typeof ort === 'undefined') throw new Error('onnxruntime-web failed to load');
     // Absolute URL to the vendor folder so ORT doesn't resolve the .wasm/.mjs
@@ -196,7 +202,7 @@ async function initModel() {
     ort.env.wasm.numThreads = 1;
     state.threads = 1;
 
-    const create = (eps) => ort.InferenceSession.create(MODEL_URL, {
+    const create = (eps) => ort.InferenceSession.create(MODELS[state.modelName], {
       executionProviders: eps,
       graphOptimizationLevel: 'all',
     });
@@ -248,6 +254,16 @@ async function initModel() {
     dom.modelStatus.classList.add('mpx-high');
     showToast(`Could not load the classification model: ${err.message}`, true);
   }
+  dom.modelSelect.disabled = false;
+}
+
+// Model menu: load the chosen model. Results made with the previous one are cleared.
+async function switchModel(name) {
+  if (name === state.modelName || !MODELS[name]) return;
+  state.modelName = name;
+  clearResults();
+  await initModel();
+  if (state.modelReady && state.files.length) showImage(state.currentIndex);
 }
 
 // ── GPU acceleration tip ──────────────────────────────────────────────
@@ -665,7 +681,7 @@ function buildPdfReport(entries, projectName, observations) {
       : `Report created on ${analysisTs} — Page ${p} of ${pages}`;
     doc.text(sub, PAGE_MID, 0.82, { align: 'center' });
     doc.setFontSize(8); doc.setTextColor(120);
-    doc.text(`Analyzed with the Stover web app and U-Net model v${MODEL_VERSION}`, PAGE_MID, 10.55, { align: 'center' });
+    doc.text(`Analyzed with the Stover web app and U-Net model ${state.modelName}`, PAGE_MID, 10.55, { align: 'center' });
   }
   return doc.output('blob');
 }
@@ -901,6 +917,7 @@ document.querySelectorAll('input[name="overlay-mode"]').forEach(r =>
 
 dom.processBtn.addEventListener('click', () => processBatch().catch(err => showToast(err.message, true)));
 dom.clearBtn.addEventListener('click', clearAll);
+dom.modelSelect.addEventListener('change', () => switchModel(dom.modelSelect.value));
 
 dom.dlCsvBtn.addEventListener('click', () => { if (state.pendingCsv) saveAs(state.pendingCsv.blob, state.pendingCsv.name); });
 dom.dlZipBtn.addEventListener('click', () => { if (state.pendingZip) saveAs(state.pendingZip.blob, state.pendingZip.name); });
@@ -997,6 +1014,7 @@ if ('serviceWorker' in navigator) {
 
 initTheme();
 dom.aboutVersion.textContent = VERSION;
+dom.modelSelect.innerHTML = Object.keys(MODELS).map(n => `<option>${n}</option>`).join('');
 updateNavEnabled();
 const modelLoading = initModel();
 

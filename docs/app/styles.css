@@ -999,3 +999,7 @@ input[type="range"] { width: 100%; accent-color: var(--slider-accent); cursor: p
   background: linear-gradient(to right,
     #000004, #1c1044, #4f127b, #812581, #b5367a, #e55064, #fb8761, #fec287, #fcfdbf);
 }
+
+/* Model menu */
+.model-field { flex-direction: row; align-items: center; gap: 8px; }
+.model-field select { flex: 1; padding: 5px 8px; font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface, transparent); border: 1px solid var(--border, #8884); border-radius: 6px; }
