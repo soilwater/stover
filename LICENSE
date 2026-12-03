@@ -20,9 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The v1.0 model (model_v1.0.onnx) is licensed under the Creative Commons
-Attribution 4.0 International License (CC BY 4.0),
+The trained models (model.onnx and model_v1.0.onnx) are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0),
 https://creativecommons.org/licenses/by/4.0/
-
-The v2.0 model (model.onnx) is licensed under the PolyForm Noncommercial
-License 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
