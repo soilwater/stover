@@ -21,10 +21,9 @@
       <span>Stover</span>
     </a>
     <div class="nav-links">
-      <a href="#gallery">Gallery</a>
+      <a href="#dataset">Dataset</a>
       <a href="#how">How it works</a>
       <a href="#field-guide">Field guide</a>
-      <a href="#dataset">Dataset</a>
       <a href="#cite">Cite</a>
     </div>
     <a class="btn btn-primary" href="#get">Get Stover</a>
@@ -93,13 +92,13 @@
   </div>
 </section>
 
-<!-- Gallery -->
-<section id="gallery" class="wrap section">
+<!-- Dataset, with example tiles -->
+<section id="dataset" class="wrap section">
   <div class="gallery-head">
     <div class="head">
-      <div class="eyebrow">Gallery</div>
-      <h2>From heavy stover to bare, cracked soil.</h2>
-      <p class="lead">Examples of dense stover, weathered straw, scattered stalks, tilled ground, and green vegetation. Hover over or tap a tile to switch between the photo and the classified image.</p>
+      <div class="eyebrow">Dataset</div>
+      <h2>An open dataset, from heavy stover to bare, cracked soil.</h2>
+      <p class="lead">5,000 field images with pixel-level labels (soil, plant, residue). The examples show dense stover, weathered straw, scattered stalks, tilled ground, and green vegetation. Hover over or tap a tile to switch between the photo and the classified image.</p>
     </div>
     <div class="seg" id="view" role="group" aria-label="Tile view">
       <button type="button" data-view="photos" aria-pressed="true">Photos</button>
@@ -108,6 +107,19 @@
   </div>
   <div class="grid" id="grid"></div>
   <p class="fine">Field photos and pixel-level labels from the Stover dataset. Total cover is residue plus canopy. Yellow residue, green canopy, and maroon soil follow the color scheme of the associated publication.</p>
+  <div class="two">
+    <div class="get main">
+      <div class="get-head">
+        <div><h3>Stover dataset v1</h3><div class="meta">5,000 images · 1024 × 1024 · five zip files of 0.9–1.2 GB</div></div>
+      </div>
+      <p>The complete dataset: images and their labels.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="https://github.com/soilwater/stover/releases/tag/dataset-v1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>GitHub</a>
+        <a class="btn btn-ghost" href="https://huggingface.co/datasets/apatrig/stover"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Hugging Face</a>
+      </div>
+    </div>
+  </div>
+  <p class="fine">Browse a <a href="app/dataset.html">100-image sample</a> online. The trained model is on <a href="https://huggingface.co/apatrig/stover-unet">Hugging Face</a>.</p>
 </section>
 
 <!-- How it works -->
@@ -192,27 +204,6 @@
     </div>
   </div>
   <p class="fine">Both run on your computer and work offline. Images are not uploaded anywhere. Classification is faster with a graphics card than on the processor alone.</p>
-</section>
-
-<!-- Dataset -->
-<section id="dataset" class="wrap section">
-  <div class="head">
-    <div class="eyebrow">Dataset</div>
-    <h2>Open dataset</h2>
-    <p class="lead">Field images with pixel-level labels (soil, plant, residue). Browse a <a href="app/dataset.html">100-image sample</a> online. The trained model is on <a href="https://huggingface.co/apatrig/stover-unet">Hugging Face</a>.</p>
-  </div>
-  <div class="two">
-    <div class="get main">
-      <div class="get-head">
-        <div><h3>Stover dataset v1</h3><div class="meta">5,000 images · 1024 × 1024 · five zip files of 0.9–1.2 GB</div></div>
-      </div>
-      <p>The complete dataset: images and their labels.</p>
-      <div class="btns">
-        <a class="btn btn-primary" href="https://github.com/soilwater/stover/releases/tag/dataset-v1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>GitHub</a>
-        <a class="btn btn-ghost" href="https://huggingface.co/datasets/apatrig/stover"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Hugging Face</a>
-      </div>
-    </div>
-  </div>
 </section>
 
 <!-- Cite -->
