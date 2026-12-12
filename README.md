@@ -3,8 +3,10 @@
 Stover classifies every pixel of a downward-facing field photo as crop residue, green canopy, or bare soil, and
 reports residue cover, canopy cover, and total ground cover.
 
-- **Website:** [soilwater.github.io/stover](https://soilwater.github.io/stover)
-- **Web app:** [soilwater.github.io/stover/app](https://soilwater.github.io/stover/app/) (runs in the browser, and images are not uploaded)
+- **Website:** [stoverapp.com](https://stoverapp.com)
+- **Web app:** [stoverapp.com/app](https://stoverapp.com/app/) (runs in the browser, and images are not uploaded)
+- **Phone app:** [stoverapp.com/mobile](https://stoverapp.com/mobile/) (takes photos in the field and measures cover on
+  the phone, also with no connection)
 - **Windows app:** `Stover-<version>-setup.exe` on the [Releases](https://github.com/soilwater/stover/releases) page.
   It classifies photos and videos and uses the computer's graphics card when there is one.
 - **Dataset v1:** 5,000 images at 1024 x 1024 with pixel labels, as five zip files:
@@ -14,7 +16,7 @@ reports residue cover, canopy cover, and total ground cover.
 - **Pilot dataset:** 3,510 images at 512 x 512 with labels, an earlier and lighter version:
   [dataset-pilot](https://github.com/soilwater/stover/releases/tag/dataset-pilot)
 - **Sample:** 100 images from dataset v1 in `dataset_sample/`, also in the online
-  [Dataset Explorer](https://soilwater.github.io/stover/app/dataset.html)
+  [Dataset Explorer](https://stoverapp.com/app/dataset.html)
 
 Labels are PNG files with one value per pixel: 0 soil, 1 plant (green canopy), 2 residue.
 

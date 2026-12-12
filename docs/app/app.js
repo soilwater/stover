@@ -12,7 +12,6 @@ const MODELS           = { 'v2.0': './model.onnx', 'v1.0': './model_v1.0.onnx' }
 const NET_SIDE         = 1024;  // model input/output side (~1 mm per pixel for a 1 m x 1 m frame)
 const DISPLAY_MAX_SIDE = 800;   // px — on-screen preview cap (longest side)
 const THUMB_MAX_SIDE   = 96;    // px — thumbnail size in results table
-const LB_MAX_SIDE      = 800;   // px — lightbox image max side
 
 // Class order MUST match training: 0 = soil, 1 = plant, 2 = residue.
 // Colors match the manuscript's relabel_image(): soil maroon, plant green, residue yellow.
@@ -38,8 +37,6 @@ const state = {
   modelName:     Object.keys(MODELS)[0],   // model in use (shown in the PDF report)
   modelReady:    false,
   backend:       '',          // 'webgpu' | 'wasm' — active execution provider
-  threads:       1,           // WASM thread count (>1 requires cross-origin isolation)
-  lastMs:        0,           // last single-image inference time (ms)
 };
 
 // ── DOM refs ──────────────────────────────────────────────────────────
@@ -174,7 +171,7 @@ function readExifAsync(file) {
       EXIF.getData(file, function() {
         const make  = cleanExifStr(EXIF.getTag(this, 'Make'));
         const model = cleanExifStr(EXIF.getTag(this, 'Model')) ?? '';
-        const datetime = formatExifDatetime(EXIF.getTag(this, 'DateTime'));
+        const datetime = formatExifDatetime(EXIF.getTag(this, 'DateTimeOriginal') || EXIF.getTag(this, 'DateTime'));
         const lat = dmsToDecimal(EXIF.getTag(this, 'GPSLatitude'),  EXIF.getTag(this, 'GPSLatitudeRef'));
         const lon = dmsToDecimal(EXIF.getTag(this, 'GPSLongitude'), EXIF.getTag(this, 'GPSLongitudeRef'));
         const altRaw = EXIF.getTag(this, 'GPSAltitude');
@@ -200,7 +197,6 @@ async function initModel() {
     ort.env.wasm.wasmPaths = new URL('vendor/', location.href).href;
     // WebGPU is the primary execution provider; the WASM path is a single-threaded fallback.
     ort.env.wasm.numThreads = 1;
-    state.threads = 1;
 
     const create = (eps) => ort.InferenceSession.create(MODELS[state.modelName], {
       executionProviders: eps,
@@ -243,7 +239,7 @@ async function initModel() {
     state.modelReady = true;
     dom.modelStatus.textContent = 'Model ready.';
     dom.modelStatus.classList.add('mpx-low');
-    console.log(`[stover] backend=${state.backend} threads=${state.threads} warm-up=${warmMs} ms`);
+    console.log(`[stover] backend=${state.backend} warm-up=${warmMs} ms`);
     updateNavEnabled();
 
     // If the browser exposes WebGPU but we still ended up on the CPU, the GPU
@@ -269,15 +265,23 @@ async function switchModel(name) {
 // ── GPU acceleration tip ──────────────────────────────────────────────
 function maybeShowGpuTip() {
   try { if (localStorage.getItem('stover-gpu-tip-dismissed') === '1') return; } catch (_) {}
-  const modal = $('gpu-modal');
-  if (modal) modal.classList.add('open');
+  openModal('gpu-modal');
 }
 
 // ── Classification ────────────────────────────────────────────────────
 // Runs the U-Net on a NET_SIDE x NET_SIDE RGB canvas and returns a Uint8 label map
 // (0=soil, 1=plant, 2=residue) plus per-class cover fractions.
 
-async function classifyNet(imageData) {
+// The model runs one image at a time. Requests made while it is busy (fast clicks on the arrows, a thumbnail
+// during a batch) wait their turn.
+let lastRun = Promise.resolve();
+function classifyNet(imageData) {
+  const run = lastRun.then(() => runNet(imageData));
+  lastRun = run.catch(() => {});
+  return run;
+}
+
+async function runNet(imageData) {
   const { data } = imageData;                 // RGBA, NET_SIDE*NET_SIDE*4
   const N = NET_SIDE * NET_SIDE;
   const input = new Float32Array(3 * N);         // planar CHW, normalized [0,1]
@@ -288,10 +292,9 @@ async function classifyNet(imageData) {
     input[i + 2 * N] = data[o + 2] / 255.0;       // B
   }
   const tensor = new ort.Tensor('float32', input, [1, 3, NET_SIDE, NET_SIDE]);
-  const _t0 = performance.now();
+  const t0 = performance.now();
   const result = await state.session.run({ input: tensor });
-  state.lastMs = performance.now() - _t0;
-  console.log(`[stover] ${state.backend} inference ${state.lastMs.toFixed(0)} ms`);
+  console.log(`[stover] ${state.backend} inference ${(performance.now() - t0).toFixed(0)} ms`);
   const out = (result.output ?? result[Object.keys(result)[0]]).data; // [1,3,NET_SIDE,NET_SIDE]
 
   const labels = new Uint8Array(N);
@@ -364,6 +367,7 @@ function loadImageElement(url) {
   });
 }
 
+// Copy of a canvas or image at (w, h). smooth = false keeps class colors crisp.
 function drawToCanvas(source, w, h, smooth = true) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -379,11 +383,6 @@ function imageDataToCanvas(imageData) {
   c.width = imageData.width; c.height = imageData.height;
   c.getContext('2d').putImageData(imageData, 0, 0);
   return c;
-}
-
-// Resize a source canvas to (w,h). smooth=false keeps class colors crisp.
-function resizeCanvas(srcCanvas, w, h, smooth) {
-  return drawToCanvas(srcCanvas, w, h, smooth);
 }
 
 // ── Image decode ──────────────────────────────────────────────────────
@@ -435,19 +434,6 @@ async function prepareImage(file) {
 }
 
 // ── Core classify → blend → render pipeline ──────────────────────────
-
-async function classifyCurrent(updateInfo = true) {
-  const c = state.current;
-  const { labels, cover, maxProb } = await classifyNet(c.netData);
-  c.labels = labels;
-  c.cover = cover;
-  c.classCanvas = imageDataToCanvas(buildClassImageData(labels)); // NET_SIDE x NET_SIDE
-  c.maxProb = maxProb;        // [uncertainty]
-  c.uncertCanvas = null;      // [uncertainty] built lazily on first view
-  if (updateInfo) {
-    updateInfoPanel(c);
-  }
-}
 
 function updateInfoPanel(c) {
   dom.imageCounter.textContent = `${state.currentIndex + 1} / ${state.files.length}`;
@@ -501,12 +487,20 @@ function renderBlend() {
 async function showImage(index) {
   if (!state.files.length) return;
   const i = ((index % state.files.length) + state.files.length) % state.files.length;
+  const file = state.files[i];
   state.currentIndex = i;
   try {
-    state.current = await prepareImage(state.files[i]);
-    await classifyCurrent(true);
+    const c = await prepareImage(file);
+    const { labels, cover, maxProb } = await classifyNet(c.netData);
+    if (state.files[state.currentIndex] !== file) return;     // another image was asked for meanwhile
+    c.cover = cover;
+    c.classCanvas = imageDataToCanvas(buildClassImageData(labels)); // NET_SIDE x NET_SIDE
+    c.maxProb = maxProb;        // [uncertainty]
+    c.uncertCanvas = null;      // [uncertainty] built lazily on first view
+    state.current = c;
+    updateInfoPanel(c);
   } catch (err) {
-    showToast(`Couldn't open "${state.files[i].name}": ${err.message}`, true);
+    showToast(`Couldn't open "${file.name}": ${err.message}`, true);
     return;
   }
   renderBlend();
@@ -555,34 +549,42 @@ function clearAll() {
 // ── Results table ─────────────────────────────────────────────────────
 
 function appendResultRow(r) {
-  const fv = v => (v !== null && v !== undefined) ? String(v) : '<span class="null-val">—</span>';
-  const fc = v => v !== null ? v.toFixed(5) : '<span class="null-val">—</span>';
   const tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td>${r.index}</td>
-    <td><img class="thumb thumb-orig" src="${r.origThumbUrl}" title="Click to zoom" /></td>
-    <td><img class="thumb thumb-mask" src="${r.maskThumbUrl}" title="Click to zoom" /></td>
-    <td class="col-res"  style="color:#c8a400">${r.cover.residue.toFixed(1)}<span class="pct">%</span></td>
-    <td class="col-can"  style="color:#2a9a2a">${r.cover.plant.toFixed(1)}<span class="pct">%</span></td>
-    <td class="col-soil" style="color:#a5524a">${r.cover.soil.toFixed(1)}<span class="pct">%</span></td>
-    <td class="col-fn" title="${r.filename}">${r.filename}</td>
-    <td class="hide-sm">${fv(r.datetime)}</td>
-    <td class="hide-sm">${fc(r.lat)}</td>
-    <td class="hide-sm">${fc(r.lon)}</td>
-  `;
+  const cell = (text, className, color) => {
+    const td = document.createElement('td');
+    if (className) td.className = className;
+    if (color) td.style.color = color;
+    if (text === null || text === undefined) {
+      const dash = document.createElement('span'); dash.className = 'null-val'; dash.textContent = '—'; td.append(dash);
+    } else td.textContent = text;
+    tr.append(td);
+    return td;
+  };
+  const thumb = (url, onClick) => {
+    const img = document.createElement('img');
+    img.className = 'thumb'; img.src = url; img.title = 'Click to zoom';
+    img.addEventListener('click', () => onClick().catch(err => showToast(err.message, true)));
+    cell('').append(img);
+  };
 
-  tr.querySelector('.thumb-orig').addEventListener('click', async () => {
+  cell(r.index);
+  thumb(r.origThumbUrl, async () => {
     const prepared = await prepareImage(r.file);
     openLightbox(prepared.dispCanvas.toDataURL('image/jpeg', 0.88));
   });
-
-  tr.querySelector('.thumb-mask').addEventListener('click', async () => {
+  thumb(r.maskThumbUrl, async () => {
     const prepared = await prepareImage(r.file);
     const { labels } = await classifyNet(prepared.netData);
     const classCanvas = imageDataToCanvas(buildClassImageData(labels));
-    const up = resizeCanvas(classCanvas, prepared.dispW, prepared.dispH, false);
-    openLightbox(up.toDataURL('image/jpeg', 0.88));
+    openLightbox(drawToCanvas(classCanvas, prepared.dispW, prepared.dispH, false).toDataURL('image/jpeg', 0.88));
   });
+  cell(`${r.cover.residue.toFixed(1)}%`, 'col-res',  '#c8a400');
+  cell(`${r.cover.plant.toFixed(1)}%`,   'col-can',  '#2a9a2a');
+  cell(`${r.cover.soil.toFixed(1)}%`,    'col-soil', '#a5524a');
+  cell(r.filename, 'col-fn').title = r.filename;
+  cell(r.datetime, 'hide-sm');
+  cell(r.lat === null ? null : r.lat.toFixed(5), 'hide-sm');
+  cell(r.lon === null ? null : r.lon.toFixed(5), 'hide-sm');
 
   dom.resultsBody.appendChild(tr);
 }
@@ -607,7 +609,7 @@ function toCSV(rows) {
   const esc  = v => {
     if (v === null || v === undefined) return '';
     const s = String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
   };
   return [keys.join(','), ...rows.map(r => keys.map(k => esc(r[k])).join(','))].join('\n') + '\n';
 }
@@ -653,9 +655,9 @@ function buildPdfReport(entries, projectName, observations) {
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
     const lines = [
       e.filename,
-      `Soil: ${e.soil} %`,
-      `Plant: ${e.plant} %`,
       `Residue: ${e.residue} %`,
+      `Canopy: ${e.plant} %`,
+      `Soil: ${e.soil} %`,
       `Total cover: ${e.totalCover} %`,
       `Timestamp: ${e.datetime}`,
       `Latitude: ${e.lat}`,
@@ -701,6 +703,7 @@ async function processBatch() {
   if (!state.files.length || !state.modelReady) return;
 
   dom.processBtn.disabled = true;
+  dom.modelSelect.disabled = true;     // the model cannot change in the middle of a batch
   clearResults();
 
   const csvRows   = [];
@@ -708,6 +711,7 @@ async function processBatch() {
   const zip      = (wantBlended || wantMask || wantUncert) ? new JSZip() : null;
   const saved    = state.currentIndex;
   const n        = state.files.length;
+  let unreadable = 0;
 
   try {
     for (let i = 0; i < n; i++) {
@@ -717,15 +721,15 @@ async function processBatch() {
 
       let img;
       try { img = await prepareImage(state.files[i]); }
-      catch (_) { continue; }
+      catch (_) { unreadable++; continue; }
 
       const { labels, cover, maxProb } = await classifyNet(img.netData);
       const baseName = basenameNoExt(img.filename);
       const classCanvas = imageDataToCanvas(buildClassImageData(labels)); // NET_SIDE x NET_SIDE
 
       // Thumbnails for results table
-      const origThumb = resizeCanvas(img.dispCanvas, ...fitBox(img.dispW, img.dispH, THUMB_MAX_SIDE), true);
-      const maskThumb = resizeCanvas(classCanvas,    ...fitBox(img.dispW, img.dispH, THUMB_MAX_SIDE), false);
+      const origThumb = drawToCanvas(img.dispCanvas, ...fitBox(img.dispW, img.dispH, THUMB_MAX_SIDE), true);
+      const maskThumb = drawToCanvas(classCanvas,    ...fitBox(img.dispW, img.dispH, THUMB_MAX_SIDE), false);
       const origThumbUrl = origThumb.toDataURL('image/jpeg', 0.78);
       const maskThumbUrl = maskThumb.toDataURL('image/jpeg', 0.78);
 
@@ -828,6 +832,7 @@ async function processBatch() {
 
     dom.progressFill.style.width = '100%';
     dom.progressLabel.textContent = 'Done — click a download button.';
+    if (unreadable) showToast(`${unreadable} image${unreadable === 1 ? '' : 's'} could not be read and ${unreadable === 1 ? 'was' : 'were'} skipped.`, true);
 
     if (state.batchResults.length)
       setTimeout(() => dom.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
@@ -836,6 +841,7 @@ async function processBatch() {
     showToast(`Batch failed: ${err.message}`, true);
   } finally {
     dom.processBtn.disabled = false;
+    dom.modelSelect.disabled = false;
     if (state.files.length) await showImage(saved);
     setTimeout(() => {
       dom.progressFill.style.width = '0%';
@@ -938,45 +944,32 @@ helpBtn.addEventListener('click', e => { e.stopPropagation(); helpBtn.classList.
 document.addEventListener('click', () => helpBtn.classList.remove('open'));
 
 const openModal  = id => $(id).classList.add('open');
-const closeModal = el => el.closest('.modal-overlay').classList.remove('open');
+const closeModal = overlay => {
+  overlay.classList.remove('open');
+  if (overlay.id === 'photoguide-modal') { try { localStorage.setItem('stover-guide-seen', '1'); } catch (_) {} }
+};
 
 $('menu-photoguide').addEventListener('click', () => { helpBtn.classList.remove('open'); openModal('photoguide-modal'); });
 $('menu-about').addEventListener('click',   () => { helpBtn.classList.remove('open'); openModal('about-modal');   });
 $('menu-guide').addEventListener('click',   () => { helpBtn.classList.remove('open'); openModal('guide-modal');   });
 $('menu-license').addEventListener('click', () => { helpBtn.classList.remove('open'); openModal('license-modal'); });
 
-// Show the field-photo guide automatically on the very first visit only.
-// The "seen" flag is persisted when the user DISMISSES the guide (not when it
-// opens), so the one-time cross-origin-isolation reload on first load — which
-// unloads the page without a close event — doesn't consume the first view.
-(function firstVisitGuide() {
-  const photoGuide = $('photoguide-modal');
-  if (!photoGuide) return;
-  let seen = '1';
-  try { seen = localStorage.getItem('stover-guide-seen'); } catch (_) { seen = null; }
-  if (seen !== '1') openModal('photoguide-modal');
+// The field-photo guide opens by itself until it has been closed once.
+let guideSeen = null;
+try { guideSeen = localStorage.getItem('stover-guide-seen'); } catch (_) {}
+if (guideSeen !== '1') openModal('photoguide-modal');
 
-  let wasOpen = photoGuide.classList.contains('open');
-  new MutationObserver(() => {
-    const open = photoGuide.classList.contains('open');
-    if (wasOpen && !open) { try { localStorage.setItem('stover-guide-seen', '1'); } catch (_) {} }
-    wasOpen = open;
-  }).observe(photoGuide, { attributes: true, attributeFilter: ['class'] });
-})();
-
-document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn)));
+document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.closest('.modal-overlay'))));
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o); }));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (dom.lightbox.classList.contains('open')) { closeLightbox(); return; }
+  document.querySelectorAll('.modal-overlay.open').forEach(closeModal);
+});
 
 // "Don't show again" for the GPU tip
-const gpuDismiss = $('gpu-tip-dismiss');
-if (gpuDismiss) gpuDismiss.addEventListener('change', () => {
-  try { localStorage.setItem('stover-gpu-tip-dismissed', gpuDismiss.checked ? '1' : '0'); } catch (_) {}
-});
-document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); }));
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    if (dom.lightbox.classList.contains('open')) { closeLightbox(); return; }
-    document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open'));
-  }
+$('gpu-tip-dismiss').addEventListener('change', e => {
+  try { localStorage.setItem('stover-gpu-tip-dismissed', e.target.checked ? '1' : '0'); } catch (_) {}
 });
 
 // ── Theme toggle ───────────────────────────────────────────────────────

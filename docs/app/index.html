@@ -40,9 +40,9 @@
     </div>
     <div class="menu-item" id="help-menu-btn" tabindex="0" aria-haspopup="true">
       Help <span class="caret">▾</span>
-      <div class="menu-dropdown" id="help-menu-dropdown">
+      <div class="menu-dropdown">
         <button type="button" id="menu-photoguide">Collecting images</button>
-        <a href="dataset.html" target="_blank" rel="noopener" id="menu-dataset">Dataset explorer</a>
+        <a href="dataset.html" target="_blank" rel="noopener">Dataset explorer</a>
         <button type="button" id="menu-about">About</button>
         <button type="button" id="menu-guide">User Guide</button>
         <button type="button" id="menu-license">License</button>
@@ -59,17 +59,17 @@
   <div class="app">
 
     <!-- Left pane: image display -->
-    <section class="left-pane" id="left-pane">
+    <section class="left-pane">
       <div class="image-container" id="image-container">
         <canvas id="display-canvas"></canvas>
         <p class="empty-state" id="empty-state">Drop your downward-facing field photos here<br />— or use <strong>Load images</strong> on the right to begin.</p>
-        <div class="drag-overlay" id="drag-overlay">Drop images to load</div>
+        <div class="drag-overlay">Drop images to load</div>
       </div>
     </section>
 
     <!-- Right pane: sidebar controls — laid out top-to-bottom as the flow -->
     <aside class="right-pane">
-      <div class="sidebar" id="sidebar">
+      <div class="sidebar">
 
         <!-- ── Load ─────────────────────────────────────────────── -->
         <section class="step">
@@ -95,7 +95,7 @@
             <h2 class="step-title">Inspect</h2>
           </header>
 
-          <div class="readout tri-readout" id="tri-readout" title="Values are percent ground cover.">
+          <div class="readout tri-readout" title="Values are percent ground cover.">
             <div class="tri-stat">
               <div class="tri-head">
                 <span class="tri-dot" style="background:#ffd400"></span>
@@ -138,7 +138,7 @@
 
           <div class="field">
             <span class="field-label">Overlay</span>
-            <div class="seg" id="overlay-mode-row">
+            <div class="seg">
               <label class="seg-opt">
                 <input type="radio" name="overlay-mode" value="classes" checked/>
                 <span>Class colors</span>
@@ -182,7 +182,7 @@
 
           <div class="field">
             <span class="field-label">Outputs to save</span>
-            <div class="outputs" id="outputs-row">
+            <div class="outputs">
               <label class="check"><input type="checkbox" id="output-table" checked /><span>Table (CSV)</span></label>
               <label class="check"><input type="checkbox" id="output-pdf" /><span>PDF report</span></label>
               <label class="check"><input type="checkbox" id="output-blended" /><span>Blended JPEGs</span></label>
@@ -278,7 +278,7 @@
       <h4>Contact</h4>
       <p>For questions, bug reports, feature requests, or potential collaborations, please reach out at:<br />
       <a href="mailto:andrespatrignani@ksu.edu"><span>andrespatrignani@ksu.edu</span></a></p>
-      <div class="logo-row" id="about-logo-row">
+      <div class="logo-row">
         <img src="assets/kstate_logo.jpg" alt="Kansas State University" onerror="this.style.display='none'" />
       </div>
       <h4>Privacy</h4>
@@ -359,7 +359,7 @@
   <div class="modal-overlay" id="guide-modal">
     <div class="modal-box wide">
       <h2>User Guide <button class="close-btn" data-close-modal>✕</button></h2>
-      <div id="guide-content">
+      <div>
 
         <p class="guide-xref">New to Stover? See <strong>Collecting images</strong> in the Help menu for how to take photos the model reads well.</p>
 
@@ -400,7 +400,7 @@
   <div class="modal-overlay" id="license-modal">
     <div class="modal-box wide">
       <h2>License <button class="close-btn" data-close-modal>✕</button></h2>
-      <pre id="license-text">
+      <pre>
 MIT License
 
 Copyright (c) 2026 Kansas State University

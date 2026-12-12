@@ -112,15 +112,19 @@ document.getElementById('view').addEventListener('click', (e) => {
   grid.querySelectorAll('.flip').forEach((t) => t.classList.remove('flip'));
 });
 
-// ── Windows download: newest GitHub release (version and size), else the Releases page ──
-fetch('https://api.github.com/repos/soilwater/stover/releases/latest')
-  .then((r) => (r.ok ? r.json() : null))
-  .then((rel) => {
-    const exe = rel && (rel.assets || []).find((a) => /setup\.exe$/i.test(a.name));
-    if (!exe) return;
-    document.querySelectorAll('[data-download]').forEach((a) => { a.href = exe.browser_download_url; });
-    const version = rel.tag_name.replace(/^v/i, '');
-    document.getElementById('win-meta').textContent =
-      `Version ${version} · Windows 10 and 11 · ${Math.round(exe.size / 1e6)} MB`;
+// ── Windows download: the newest GitHub release that has an installer (version and size), else the Releases page ──
+// The dataset is published as releases of the same repository, so the newest release is not always an app.
+fetch('https://api.github.com/repos/soilwater/stover/releases')
+  .then((r) => (r.ok ? r.json() : []))
+  .then((releases) => {
+    for (const rel of releases) {
+      const exe = rel.assets.find((a) => /setup\.exe$/i.test(a.name));
+      if (!exe) continue;
+      document.querySelectorAll('[data-download]').forEach((a) => { a.href = exe.browser_download_url; });
+      const version = rel.tag_name.replace(/^v/i, '');
+      document.getElementById('win-meta').textContent =
+        `Version ${version} · Windows 10 and 11 · ${Math.round(exe.size / 1e6)} MB`;
+      return;
+    }
   })
   .catch(() => {});

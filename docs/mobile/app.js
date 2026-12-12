@@ -6,10 +6,11 @@ const MODEL_NAME  = 'v3.0';
 const MODEL_URL   = './model.onnx';
 const VENDOR_URL  = new URL('../app/vendor/', location.href).href;
 const NET_SIDE    = 1024;                      // model input side, about 1 mm per pixel for a 1 m x 1 m frame
-const CLASS_RGB   = [[165, 42, 42], [0, 200, 0], [255, 212, 0]];   // soil, canopy, residue
-const DB_NAME = 'StoverFieldDB', STORE = 'captures';
-const LABEL_KEY = 'stover-field_label';
-const THEME_KEY = 'stover-field_theme';
+const CLASS_RGB   = [[165, 42, 42], [0, 200, 0], [255, 212, 0]];   // soil, canopy, residue (the order of the model output)
+const CLASSES     = [['residue', 'Residue'], ['canopy', 'Canopy'], ['soil', 'Soil']];   // the order shown on screen and in the files
+const DB_NAME = 'StoverMobileDB', STORE = 'captures';
+const LABEL_KEY = 'stover-mobile_label';
+const THEME_KEY = 'stover-mobile_theme';     // also read at the top of index.html
 
 const $ = (id) => document.getElementById(id);
 const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -17,7 +18,7 @@ const pad = (n, w = 2) => String(n).padStart(w, '0');
 let db = null;
 let session = null;
 let modelReady = null;          // promise that resolves when the model can run
-let location_ = null;           // latest GPS fix
+let gpsFix = null;              // latest GPS position
 let pending = null;             // photo taken but not saved yet
 let showingMask = true;
 let captures = [];              // saved records, newest first
@@ -44,6 +45,12 @@ function canvasToBlob(canvas, type, quality) {
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
+// One value of a CSV row, quoted when it needs to be.
+function csvCell(value) {
+  const text = value == null ? '' : String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
 // ── Storage (IndexedDB, same layout as Canopeo-Field) ────────────────────────
 
 function openDB() {
@@ -51,10 +58,7 @@ function openDB() {
     const request = indexedDB.open(DB_NAME, 1);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
-    request.onupgradeneeded = (event) => {
-      const store = event.target.result.createObjectStore(STORE, { keyPath: 'card_id' });
-      store.createIndex('timestamp', 'timestamp', { unique: false });
-    };
+    request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'card_id' });
   });
 }
 
@@ -133,18 +137,26 @@ async function classify(canvas) {
   return { mask, soil: pct(counts[0]), canopy: pct(counts[1]), residue: pct(counts[2]) };
 }
 
+// The model runs one photo at a time, also when a photo is discarded and another is taken before it finishes.
+let lastRun = Promise.resolve();
+function classifyInTurn(canvas) {
+  const run = lastRun.then(() => classify(canvas));
+  lastRun = run.catch(() => {});
+  return run;
+}
+
 // ── GPS ──────────────────────────────────────────────────────────────────────
 
 function startGPS() {
   if (!navigator.geolocation) return;
   navigator.geolocation.watchPosition(
     (p) => {
-      location_ = { latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy };
+      gpsFix = { latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy };
       $('gpsDot').classList.add('active');
       $('gpsText').textContent = `GPS ±${Math.round(p.coords.accuracy)} m`;
     },
     (e) => {
-      location_ = null;
+      gpsFix = null;
       $('gpsDot').classList.remove('active');
       $('gpsText').textContent = { 1: 'GPS denied', 2: 'No GPS', 3: 'GPS timeout' }[e.code] || 'No GPS';
     },
@@ -205,24 +217,27 @@ function closeReview() {
 async function handlePhoto(file) {
   if (!file) return;
   const now = new Date();
-  const fix = location_ ? { ...location_ } : null;     // time and place of the shot, not of the save
+  const fix = gpsFix ? { ...gpsFix } : null;     // time and place of the shot, not of the save
+  let shot = null;
   try {
     const canvas = await squareCanvas(file);
     const photoBlob = await canvasToBlob(canvas, 'image/jpeg', 0.9);
-    pending = { date: now, location: fix, photoBlob, photoUrl: URL.createObjectURL(photoBlob), maskUrl: null };
+    shot = pending = { date: now, location: fix, photoBlob, photoUrl: URL.createObjectURL(photoBlob), maskBlob: null, maskUrl: null };
     showingMask = true;
     $('tapHint').hidden = false;
     showReview();
     $('reviewModal').classList.add('active');
     await modelReady;
-    const result = await classify(canvas);
-    if (!pending || pending.photoBlob !== photoBlob) return;     // discarded meanwhile
-    pending.maskBlob = await canvasToBlob(result.mask, 'image/png');
-    pending.maskUrl = URL.createObjectURL(pending.maskBlob);
-    pending.residue = result.residue; pending.canopy = result.canopy; pending.soil = result.soil;
+    const result = await classifyInTurn(canvas);
+    const maskBlob = await canvasToBlob(result.mask, 'image/png');
+    if (pending !== shot) return;     // discarded meanwhile
+    shot.maskBlob = maskBlob;
+    shot.maskUrl = URL.createObjectURL(maskBlob);
+    shot.residue = result.residue; shot.canopy = result.canopy; shot.soil = result.soil;
     showReview();
   } catch (error) {
     console.error(error);
+    if (shot && pending !== shot) return;     // discarded meanwhile
     closeReview();
     toast(error.message || 'The photo could not be classified.', true, 4000);
   }
@@ -290,20 +305,20 @@ function renderGallery() {
     const u = cardUrls(card);
     const wrapper = el('div', 'card-image-wrapper');
     const img = el('img', 'card-image'); img.loading = 'lazy'; img.alt = ''; img.src = u.photo;
-    const badge = el('div', 'card-overlay-badge', 'Photo · tap for classes');
+    const badge = card === captures[0] ? el('div', 'card-overlay-badge', 'Photo · tap for classes') : null;     // hint on the newest card only
     wrapper.append(img);
-    if (card === captures[0]) wrapper.append(badge);     // the hint is shown on the newest card only
+    if (badge) wrapper.append(badge);
     wrapper.addEventListener('click', () => {
       const toMask = img.src === u.photo;
       img.src = toMask ? u.mask : u.photo;
-      badge.textContent = toMask ? 'Classes · tap for photo' : 'Photo · tap for classes';
+      if (badge) badge.textContent = toMask ? 'Classes · tap for photo' : 'Photo · tap for classes';
     });
 
     const [date, time] = card.local_time.split(' ');
     const cover = el('div', 'cover'), meta = el('div', 'meta');
-    for (const [cls, name, value] of [['residue', 'Residue', card.residue], ['canopy', 'Canopy', card.canopy], ['soil', 'Soil', card.soil]]) {
-      const key = el('span'); key.append(el('i', `sw ${cls}`), name);
-      const cell = el('div', 'cell'); cell.append(key, el('b', '', `${value.toFixed(1)}%`)); cover.append(cell);
+    for (const [key, name] of CLASSES) {
+      const title = el('span'); title.append(el('i', `sw ${key}`), name);
+      const cell = el('div', 'cell'); cell.append(title, el('b', '', `${card[key].toFixed(1)}%`)); cover.append(cell);
     }
     for (const [name, value] of [['Date', date], ['Latitude', coord(card.location, 'latitude')], ['Time', time], ['Longitude', coord(card.location, 'longitude')]]) {
       const cell = el('div', 'cell'); cell.append(el('span', '', name), el('b', '', value)); meta.append(cell);
@@ -327,7 +342,13 @@ function renderGallery() {
 
 async function deleteCard(card) {
   if (!confirm(`Delete ${card.label || 'this card'}?`)) return;
-  await dbRequest('readwrite', (s) => s.delete(card.card_id));
+  try {
+    await dbRequest('readwrite', (s) => s.delete(card.card_id));
+  } catch (error) {
+    console.error(error);
+    toast('The card could not be deleted.', true, 4000);
+    return;
+  }
   captures = captures.filter((c) => c.card_id !== card.card_id);
   forgetUrls(card.card_id);
   renderGallery();
@@ -335,15 +356,19 @@ async function deleteCard(card) {
 
 async function deleteAll() {
   if (!captures.length || !confirm(`Delete all ${captures.length} cards from this device? This cannot be undone.`)) return;
-  await dbRequest('readwrite', (s) => s.clear());
+  try {
+    await dbRequest('readwrite', (s) => s.clear());
+  } catch (error) {
+    console.error(error);
+    toast('The cards could not be deleted.', true, 4000);
+    return;
+  }
   captures.forEach((c) => forgetUrls(c.card_id));
   captures = [];
   renderGallery();
 }
 
 // ── Stats ────────────────────────────────────────────────────────────────────
-
-const CLASSES = [['residue', 'Residue'], ['canopy', 'Canopy'], ['soil', 'Soil']];
 
 // Mean, sample SD (n - 1) and CV (%) of a list of values. SD needs two values, and CV a mean of at least 1%.
 function summarize(values) {
@@ -359,14 +384,14 @@ function summarize(values) {
 function buildStats() {
   const groups = new Map();
   for (const c of captures) {
-    const name = c.label || 'No label', date = c.local_time.split(' ')[0];
-    const key = `${name.toLowerCase()}\n${date}`;
-    if (!groups.has(key)) groups.set(key, { name, date, cards: [] });
+    const date = c.local_time.split(' ')[0];
+    const key = `${c.label.toLowerCase()}\n${date}`;
+    if (!groups.has(key)) groups.set(key, { name: c.label || 'No label', labeled: c.label !== '', date, cards: [] });
     groups.get(key).cards.push(c);
   }
   const entry = (name, date, cards) => ({ name, date, n: cards.length, ...Object.fromEntries(CLASSES.map(([key]) => [key, summarize(cards.map((c) => c[key]))])) });
   const list = [...groups.values()].sort((a, b) =>
-    !a.name.localeCompare('No label') - !b.name.localeCompare('No label')
+    b.labeled - a.labeled                                                             // cards with no label go last
     || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
     || a.date.localeCompare(b.date));
   const out = [entry('All images', '', captures)];
@@ -396,9 +421,8 @@ function showStats() {
 
 function buildStatsCsv() {
   const num = (v) => (v == null ? '' : v.toFixed(2));
-  const cell = (v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const head = ['label', 'date', 'n', ...CLASSES.flatMap(([key]) => [`${key}_mean_pct`, `${key}_sd`, `${key}_cv_pct`])];
-  const rows = buildStats().map((g) => [cell(g.name), g.date, g.n, ...CLASSES.flatMap(([key]) => [num(g[key].mean), num(g[key].sd), num(g[key].cv)])].join(','));
+  const rows = buildStats().map((g) => [g.name, g.date, g.n, ...CLASSES.flatMap(([key]) => [num(g[key].mean), num(g[key].sd), num(g[key].cv)])].map(csvCell).join(','));
   return [head.join(','), ...rows].join('\n') + '\n';
 }
 
@@ -433,7 +457,9 @@ function exifBlock(card) {
   };
 
   const taken = card.local_time.replace(/-/g, ':');           // 2026:12:12 10:30:00
-  const minutes = -new Date(card.timestamp).getTimezoneOffset();
+  // Time zone where the photo was taken: local time minus universal time, both stored in the card.
+  const [Y, M, D, h, m, sec] = card.local_time.split(/[- :]/).map(Number);
+  const minutes = Math.round((Date.UTC(Y, M - 1, D, h, m, sec) - Date.parse(card.timestamp)) / 60000);
   const zone = `${minutes < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(minutes) / 60))}:${pad(Math.abs(minutes) % 60)}`;
 
   // Windows shows these as Title (label), Subject (cover), Comments (comment), Date taken and Program name.
@@ -512,17 +538,15 @@ async function withMetadata(card) {
 
 // ── Download ─────────────────────────────────────────────────────────────────
 
-// Every file is named by the time the photo was taken. The label travels inside the photo (see above) and in data.csv.
-function fileBase(card) { return card.card_id; }
+// Every file is named by the time the photo was taken (the card id). The label travels inside the photo and in data.csv.
 
 function buildCsv() {
-  const cell = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const head = ['label', 'local_time', 'timestamp_utc', 'latitude', 'longitude', 'gps_accuracy_m', 'residue_pct', 'canopy_pct', 'soil_pct', 'comment', 'model', 'image_file', 'mask_file'];
   const rows = [...captures].reverse().map((c) => [
     c.label, c.local_time, c.timestamp,
     c.location ? c.location.latitude.toFixed(6) : '', c.location ? c.location.longitude.toFixed(6) : '', c.location ? Math.round(c.location.accuracy) : '',
-    c.residue, c.canopy, c.soil, c.comment, c.model, `${fileBase(c)}.jpg`, `${fileBase(c)}.png`,
-  ].map(cell).join(','));
+    c.residue, c.canopy, c.soil, c.comment, c.model, `${c.card_id}.jpg`, `${c.card_id}.png`,
+  ].map(csvCell).join(','));
   return [head.join(','), ...rows].join('\n') + '\n';
 }
 
@@ -533,8 +557,8 @@ async function downloadZip() {
     const name = `stover_${makeId(new Date()).slice(0, 15)}`;
     const root = new JSZip().folder(name);
     for (const c of captures) {
-      root.file(`images/${fileBase(c)}.jpg`, await withMetadata(c));
-      root.file(`masks/${fileBase(c)}.png`, c.classifiedBlob);
+      root.file(`images/${c.card_id}.jpg`, await withMetadata(c));
+      root.file(`masks/${c.card_id}.png`, c.classifiedBlob);
     }
     root.file('data.csv', buildCsv());
     root.file('stats.csv', buildStatsCsv());
@@ -551,7 +575,7 @@ async function downloadZip() {
 // ── Screens and wiring ───────────────────────────────────────────────────────
 
 // Swipe between Capture and Gallery, as in Canopeo-Field.
-const swiper = new Swiper('.swiper', {
+new Swiper('.swiper', {
   on: { slideChange() { document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === this.activeIndex)); } },
 });
 

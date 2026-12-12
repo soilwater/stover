@@ -24,7 +24,6 @@
   --modal-bg:       #ffffff;
   --modal-shadow:   rgba(0,0,0,0.22);
   --pre-bg:         #f4f4f4;
-  --cover-color:    #b07a00;
   --accent:         #c8892a;
   --accent-dark:    #a4691a;
   --ok-green:       #2a7a2a;
@@ -57,7 +56,6 @@
   --modal-bg:       #1a1d18;
   --modal-shadow:   rgba(0,0,0,0.55);
   --pre-bg:         #141610;
-  --cover-color:    #e0a83a;
   --accent:         #d99a3c;
   --accent-dark:    #c8892a;
   --ok-green:       #4ade80;
@@ -67,6 +65,7 @@
 
 /* ── Reset ──────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }     /* hidden stays hidden, also for elements that set their own display */
 
 html, body {
   margin: 0;
@@ -296,7 +295,6 @@ html, body {
 }
 
 .hint { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--text-muted); }
-.hint.center { text-align: center; }
 .loaded-count { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--text); }
 
 /* ── Fields ──────────────────────────────────────────────────────────── */
@@ -401,21 +399,6 @@ html, body {
   border-radius: 10px;
   background: var(--surface);
 }
-.readout-cover { display: flex; flex-direction: column; line-height: 1; }
-.readout-value {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--cover-color);
-  font-variant-numeric: tabular-nums;
-}
-.readout-caption {
-  margin-top: 6px;
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--text-muted);
-}
 .readout-nav { display: flex; align-items: center; gap: 4px; }
 .icon-btn {
   width: 30px; height: 30px;
@@ -466,44 +449,6 @@ input[type="range"] { width: 100%; accent-color: var(--slider-accent); cursor: p
 .mpx-low  { color: var(--ok-green);    font-weight: 600; }
 .mpx-mid  { color: var(--warn-amber);  font-weight: 600; }
 .mpx-high { color: var(--danger);      font-weight: 600; }
-
-/* ── Color chips ─────────────────────────────────────────────────────── */
-.color-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  padding: 2px 0;
-}
-
-.color-chip {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-  padding: 0;
-  outline: none;
-  transition: transform 0.12s, box-shadow 0.12s;
-  box-shadow: 0 0 0 1px var(--border);
-}
-.color-chip:hover { transform: scale(1.15); }
-.color-chip.active {
-  transform: scale(1.1);
-  box-shadow: 
-    0 0 0 2px #ffffff,  /* Inner white ring */
-    0 0 0 4px #000000,  /* Outer black ring */
-    0 4px 10px rgba(0, 0, 0, 0.3); /* Soft drop shadow for depth */
-}
-
-/* "Original" chip: subtle neutral diagonal hatch to read as "as-is", not a control color */
-.color-chip.is-original {
-  background-color: var(--surface);
-  background-image: repeating-linear-gradient(
-    45deg,
-    var(--text-muted) 0, var(--text-muted) 1.5px,
-    transparent 1.5px, transparent 5px
-  );
-}
 
 /* ── Progress bar ────────────────────────────────────────────────────── */
 .progress-track {
@@ -638,15 +583,6 @@ input[type="range"] { width: 100%; accent-color: var(--slider-accent); cursor: p
   transition: opacity 0.15s, box-shadow 0.15s;
 }
 .thumb:hover { opacity: 0.88; box-shadow: 0 0 0 2px var(--accent); }
-
-.col-cover {
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--cover-color);
-  text-align: left;
-}
-.col-cover .pct { font-size: 11px; font-weight: 400; margin-left: 1px; }
 
 .col-fn {
   max-width: 160px;

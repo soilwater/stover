@@ -19,7 +19,7 @@
   // Set the theme before the page is drawn: the saved choice, or the phone's own setting.
   (function () {
     var theme = null;
-    try { theme = localStorage.getItem('stover-field_theme'); } catch (_) {}
+    try { theme = localStorage.getItem('stover-mobile_theme'); } catch (_) {}
     if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
     if (theme === 'light') document.querySelector('meta[name="theme-color"]').content = '#ffffff';
@@ -31,7 +31,7 @@
 
   <div class="header">
     <div class="logo-container">
-      <img src="../app/icons/logo.svg" width="32" height="32" alt="">
+      <img src="../app/icons/logo.svg" width="30" height="30" alt="">
       <div class="logo-text">Stover</div>
     </div>
     <div class="header-right">

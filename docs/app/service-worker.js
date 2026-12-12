@@ -6,7 +6,7 @@
 //
 // Bump CACHE_VERSION whenever you deploy a new build so users get fresh files.
 
-const CACHE_VERSION = 'stover-app-v1.1.0-r3';
+const CACHE_VERSION = 'stover-app-v1.1.0-r4';
 
 const PRECACHE_URLS = [
   './',
@@ -27,6 +27,7 @@ const PRECACHE_URLS = [
   './icons/favicon-32.png',
   './icons/favicon-16.png',
   './icons/logo.svg',
+  './assets/kstate_logo.jpg',
   './assets/guide/step1_height.svg',
   './assets/guide/step1_height_portrait.svg',
   './assets/guide/step2_nadir.jpg',
@@ -37,20 +38,20 @@ const PRECACHE_URLS = [
   './demo/demo_4.jpg'
 ];
 
-// ── Install: pre-cache all shell assets ──────────────────────────────────────
+// ── Install: pre-cache all shell assets, fetched fresh so a new version never mixes with old copies kept by the browser ──────────────────────────────────────
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) => cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
 
-// ── Activate: prune stale caches ─────────────────────────────────────────────
+// ── Activate: prune this app's stale caches (the phone app in ../mobile keeps its own) ─────────────────────────────────────────────
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('stover-app-') && k !== CACHE_VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -62,19 +63,16 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
-    const cached = await caches.match(event.request);
+    const cache = await caches.open(CACHE_VERSION);
+    const cached = await cache.match(event.request);
     if (cached) return cached;
     try {
       const response = await fetch(event.request);
-      if (response && response.status === 200 && response.type === 'basic') {
-        const clone = response.clone();
-        caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, clone));
-      }
+      if (response && response.status === 200 && response.type === 'basic') cache.put(event.request, response.clone());
       return response;
     } catch (_) {
-      if (event.request.mode === 'navigate') {
-        return caches.match('./index.html');
-      }
+      if (event.request.mode === 'navigate') return cache.match('./index.html');
+      return Response.error();
     }
   })());
 });
