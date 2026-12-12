@@ -1,8 +1,8 @@
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stover logo">
-  <rect x="4" y="4" width="92" height="92" rx="20" fill="#a52a2a"/>
-  <rect x="22.88" y="22.88" width="16.48" height="35.36" rx="2.64" fill="#ffd400"/>
-  <rect x="41.76" y="22.88" width="35.36" height="16.48" rx="2.64" fill="#ffd400"/>
-  <rect x="41.76" y="41.76" width="16.48" height="16.48" rx="2.64" fill="#00c800"/>
-  <rect x="60.64" y="41.76" width="16.48" height="35.36" rx="2.64" fill="#ffd400"/>
-  <rect x="22.88" y="60.64" width="35.36" height="16.48" rx="2.64" fill="#ffd400"/>
+  <rect x="1" y="1" width="98" height="98" rx="21" fill="#ffffff" stroke="#1a1c19" stroke-width="2"/>
+  <path d="M22 11H29.5A3.5 3.5 0 0 1 33 14.5V57.5A3.5 3.5 0 0 1 29.5 61H14.5A3.5 3.5 0 0 1 11 57.5V22A11 11 0 0 1 22 11Z" fill="#1a1c19"/>
+  <path d="M42.5 11H78A11 11 0 0 1 89 22V29.5A3.5 3.5 0 0 1 85.5 33H42.5A3.5 3.5 0 0 1 39 29.5V14.5A3.5 3.5 0 0 1 42.5 11Z" fill="#1a1c19"/>
+  <path d="M70.5 39H85.5A3.5 3.5 0 0 1 89 42.5V78A11 11 0 0 1 78 89H70.5A3.5 3.5 0 0 1 67 85.5V42.5A3.5 3.5 0 0 1 70.5 39Z" fill="#1a1c19"/>
+  <path d="M14.5 67H57.5A3.5 3.5 0 0 1 61 70.5V85.5A3.5 3.5 0 0 1 57.5 89H22A11 11 0 0 1 11 78V70.5A3.5 3.5 0 0 1 14.5 67Z" fill="#1a1c19"/>
+  <path d="M42.5 39H57.5A3.5 3.5 0 0 1 61 42.5V57.5A3.5 3.5 0 0 1 57.5 61H42.5A3.5 3.5 0 0 1 39 57.5V42.5A3.5 3.5 0 0 1 42.5 39Z" fill="#1a1c19"/>
 </svg>

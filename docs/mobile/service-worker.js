@@ -1,7 +1,7 @@
-// Stover Field: caches the app, the model and the libraries so it works with no connection.
+// Stover (phone app): caches the app, the model and the libraries so it works with no connection.
 // Change CACHE_VERSION whenever a file below changes, so installed copies get the new files.
 
-const CACHE_VERSION = 'stover-field-v1.0.0';
+const CACHE_VERSION = 'stover-mobile-v1.0.0';
 
 const PRECACHE_URLS = [
   './',
@@ -10,25 +10,29 @@ const PRECACHE_URLS = [
   './app.js',
   './manifest.webmanifest',
   './model.onnx',
+  './vendor/swiper-bundle.min.js',
+  './vendor/swiper-bundle.min.css',
   '../app/vendor/ort.webgpu.min.js',
   '../app/vendor/ort-wasm-simd-threaded.jsep.mjs',
   '../app/vendor/ort-wasm-simd-threaded.jsep.wasm',
   '../app/vendor/jszip.min.js',
   '../app/vendor/FileSaver.js',
   '../app/icons/logo.svg',
+  '../app/assets/kstate_logo.jpg',
   '../app/icons/icon-192.png',
   '../app/icons/icon-512.png',
   '../app/icons/favicon-32.png',
 ];
 
+// The files are fetched fresh from the server, so a new version never mixes with old copies kept by the browser.
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('stover-field-') && k !== CACHE_VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('stover-mobile-') && k !== CACHE_VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
