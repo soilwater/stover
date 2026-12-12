@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stover"
+dynamic = ["version"]
+description = "Residue, canopy and soil cover from downward-facing field photos"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Andres Patrignani", email = "andrespatrignani@ksu.edu" }]
+requires-python = ">=3.9"
+dependencies = ["numpy", "pillow", "onnxruntime"]
+keywords = ["crop residue", "ground cover", "canopy cover", "soil", "agriculture", "image segmentation"]
+
+[project.urls]
+Homepage = "https://stoverapp.com"
+Repository = "https://github.com/soilwater/stover"
+
+[project.scripts]
+stover = "stover:main"
+
+[tool.setuptools]
+packages = ["stover"]
+
+[tool.setuptools.package-data]
+stover = ["*.onnx"]
+
+[tool.setuptools.dynamic]
+version = { attr = "stover.__version__" }

@@ -1,0 +1,23 @@
+# Builds the Python package in the python folder and uploads it to PyPI.
+# Run it by hand: GitHub > Actions > Publish to PyPI > Run workflow.
+# Before running, raise __version__ in python/stover/__init__.py (PyPI never accepts the same version twice).
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write        # lets PyPI trust this workflow, so no password or token is stored
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build python
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist
