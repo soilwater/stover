@@ -25,6 +25,7 @@
       <a href="#dataset">Dataset</a>
       <a href="#how">How it works</a>
       <a href="#field-guide">Field guide</a>
+      <a href="#models">Models</a>
       <a href="#cite">Cite</a>
     </div>
     <a class="btn btn-primary" href="#get">Get Stover</a>
@@ -216,6 +217,28 @@
     </div>
   </div>
   <p class="fine">All three run on your own device and work offline. Images are not uploaded anywhere. Classification is faster with a graphics card than on the processor alone.</p>
+</section>
+
+<!-- Models -->
+<section id="models" class="wrap section">
+  <div class="head">
+    <div class="eyebrow">Models</div>
+    <h2>The model in each app</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="models">
+      <caption>Models in each app and their accuracy on the same set of test images.</caption>
+      <thead>
+        <tr><th>Model</th><th>Apps</th><th>Parameters</th><th>Training data</th><th>Pixel accuracy</th><th>Mean IoU</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">v1.0</th><td>Windows, web</td><td>17.5 M</td><td>Stover dataset v1 (5,000 images)</td><td>94.1%</td><td>0.897</td></tr>
+        <tr><th scope="row">v2.0</th><td>Windows, web (default)</td><td>17.5 M</td><td>Stover dataset v1 and additional images</td><td>96.3%</td><td>0.928</td></tr>
+        <tr><th scope="row">v3.0</th><td>Phone</td><td>4.4 M</td><td>Stover dataset v1 and additional images</td><td>95.9%</td><td>0.920</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">Note: All models are U-Nets that classify 1024 × 1024 pixel images. The additional images are not part of the public dataset. Accuracy and mean IoU are for the same test images for all three models: images from the Stover dataset and additional images, none of them used to train any of the models. On the test images of the Stover dataset alone, v1.0 has a pixel accuracy of 97.2% and a mean IoU of 0.94, as reported in the paper.</p>
 </section>
 
 <!-- Cite -->

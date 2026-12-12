@@ -206,6 +206,18 @@ h1 {
 .get .btn { align-self: flex-start; }
 .get .btns { display: flex; flex-wrap: wrap; gap: 10px; }
 
+/* Models */
+.table-wrap { overflow-x: auto; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+.models { width: 100%; border-collapse: collapse; font-size: 15px; white-space: nowrap; }
+.table-wrap + .fine { margin-top: -28px; }
+.models caption { padding: 14px 20px; text-align: left; white-space: normal; color: var(--text-2); border-bottom: 1px solid var(--line-2); }
+.models th, .models td { padding: 14px 20px; text-align: left; }
+.models thead th { font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line-2); }
+.models tbody tr:not(:last-child) > * { border-bottom: 1px solid var(--line); }
+.models tbody th { font-family: var(--display); font-weight: 600; font-size: 16px; }
+.models td { color: var(--text-2); }
+.models td:nth-child(3), .models td:nth-child(n+5) { font-family: var(--mono); font-size: 14px; color: var(--text); }
+
 /* Cite */
 .cite { display: grid; gap: 40px; align-items: start; padding-bottom: 96px;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
