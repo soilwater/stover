@@ -124,14 +124,6 @@ h1 {
 .hero-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 2px; background: var(--line-3); cursor: pointer; }
 .hero-dots button[aria-pressed="true"] { background: var(--accent); }
 
-/* Stats */
-.stats { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-2); }
-.stats .wrap { padding-top: 36px; padding-bottom: 36px; display: grid; gap: 28px;
-               grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-.stat b { display: block; font-family: var(--display); font-weight: 600; font-size: 34px; letter-spacing: -0.01em; }
-.stat b small { font-size: 20px; color: var(--text-3); }
-.stat span { font-size: 14px; color: var(--muted); line-height: 1.45; }
-
 /* Gallery */
 .gallery-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .seg { display: inline-flex; padding: 3px; border-radius: 7px; background: var(--card); border: 1px solid var(--line-2); }
@@ -210,9 +202,9 @@ h1 {
 .table-wrap { overflow-x: auto; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
 .models { width: 100%; border-collapse: collapse; font-size: 15px; white-space: nowrap; }
 .table-wrap + .fine { margin-top: -28px; }
-.models caption { padding: 14px 20px; text-align: left; white-space: normal; color: var(--text-2); border-bottom: 1px solid var(--line-2); }
-.models th, .models td { padding: 14px 20px; text-align: left; }
-.models thead th { font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line-2); }
+.models caption { padding: 14px 16px; text-align: left; white-space: normal; color: var(--text-2); border-bottom: 1px solid var(--line-2); }
+.models th, .models td { padding: 14px 16px; text-align: left; }
+.models thead th { vertical-align: bottom; font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line-2); }
 .models tbody tr:not(:last-child) > * { border-bottom: 1px solid var(--line); }
 .models tbody th { font-family: var(--display); font-weight: 600; font-size: 16px; }
 .models td { color: var(--text-2); }

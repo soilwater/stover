@@ -75,16 +75,6 @@
   </figure>
 </section>
 
-<!-- Stats -->
-<section class="stats" aria-label="Dataset and model">
-  <div class="wrap">
-    <div class="stat"><b>5,000</b><span>images in the Stover dataset</span></div>
-    <div class="stat"><b>97.2%</b><span>pixel accuracy on held-out test images</span></div>
-    <div class="stat"><b>0.94</b><span>mean intersection-over-union across the three classes</span></div>
-    <div class="stat"><b>~1<small> mm</small></b><span>per pixel at 1024 × 1024 for photos taken about 1 m above the ground</span></div>
-  </div>
-</section>
-
 <!-- Applications -->
 <section id="applications" class="wrap section">
   <div class="head">
@@ -229,16 +219,16 @@
     <table class="models">
       <caption>Models in each app and their accuracy on the same set of test images.</caption>
       <thead>
-        <tr><th>Model</th><th>Apps</th><th>Parameters</th><th>Training data</th><th>Pixel accuracy</th><th>Mean IoU</th></tr>
+        <tr><th>Model</th><th>Apps</th><th>Parameters</th><th>Training data</th><th>Pixel accuracy</th><th>Mean IoU</th><th>Cover error<br>residue / canopy / soil</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">v1.0</th><td>Windows, web</td><td>17.5 M</td><td>Stover dataset v1 (5,000 images)</td><td>94.1%</td><td>0.897</td></tr>
-        <tr><th scope="row">v2.0</th><td>Windows, web (default)</td><td>17.5 M</td><td>Stover dataset v1 and additional images</td><td>96.3%</td><td>0.928</td></tr>
-        <tr><th scope="row">v3.0</th><td>Phone</td><td>4.4 M</td><td>Stover dataset v1 and additional images</td><td>95.9%</td><td>0.920</td></tr>
+        <tr><th scope="row">v1.0</th><td>Windows, web</td><td>17.5 M</td><td>Dataset v1 (5,000 images)</td><td>94.1%</td><td>0.897</td><td>±11.6 / ±0.5 / ±11.6</td></tr>
+        <tr><th scope="row">v2.0</th><td>Windows, web (default)</td><td>17.5 M</td><td>Dataset v1 and additional images</td><td>96.3%</td><td>0.928</td><td>±2.8 / ±0.5 / ±2.7</td></tr>
+        <tr><th scope="row">v3.0</th><td>Phone</td><td>4.4 M</td><td>Dataset v1 and additional images</td><td>95.9%</td><td>0.920</td><td>±2.9 / ±0.6 / ±2.9</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="fine">Note: All models are U-Nets that classify 1024 × 1024 pixel images. The additional images are not part of the public dataset. Accuracy and mean IoU are for the same test images for all three models: images from the Stover dataset and additional images, none of them used to train any of the models. On the test images of the Stover dataset alone, v1.0 has a pixel accuracy of 97.2% and a mean IoU of 0.94, as reported in the paper.</p>
+  <p class="fine">Note: Pixel accuracy, mean IoU and cover error are for the same test images for all three models. None of these images was used to train any model. They come from the Stover dataset and from the additional images, which are not part of the public dataset. Cover error is the range that contains the error of 95% of the test images. For example, with an error of ±2.8 a photo with 40% residue cover is expected to read between 37.2% and 42.8%.</p>
 </section>
 
 <!-- Cite -->
@@ -249,7 +239,7 @@
     <p class="lead">Please cite the paper when you use the apps, the model, or the dataset. For questions, bug reports, or collaborations, write to <a href="mailto:andrespatrignani@ksu.edu">andrespatrignani@ksu.edu</a>.</p>
   </div>
   <blockquote>Patrignani, A., Bisheh, M., &amp; Nahitiya, D. (in press). Segmenting crop residue, canopy, and soil in field images: An open dataset and the Stover tool. <i>Agronomy Journal</i>.</blockquote>
-  <p class="fine">Funded by the USDA Natural Resources Conservation Service (NRCS) through agreement A20-0146 and by the USDA National Institute of Food and Agriculture (NIFA) through Hatch Multistate project W5188 (accession no. 7008826).</p>
+  <p class="fine">Funded by the USDA Natural Resources Conservation Service (NRCS) through agreement A20-0146 and by the USDA National Institute of Food and Agriculture (NIFA) through Hatch Multistate project W5188 (accession no. 7008826). Contribution no. 27-085-J from the Kansas Agricultural Experiment Station.</p>
 </section>
 
 </main>
