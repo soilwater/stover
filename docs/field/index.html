@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Stover Field</title>
+<meta name="description" content="Collect ground cover photos in the field. Residue, canopy, and soil cover are measured on the phone, offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="../app/icons/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../app/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../app/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stover Field">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <div class="brand"><img src="../app/icons/logo.svg" alt="" width="22" height="22">Stover Field</div>
+    <div class="status"><span id="modelText">Loading model…</span><span class="gps" id="gps"><i></i><span id="gpsText">No GPS</span></span></div>
+  </header>
+
+  <!-- Capture -->
+  <main class="screen active" id="screenCapture">
+    <div class="stage" id="stage">
+      <div class="stage-empty" id="stageEmpty">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span id="stageHint">Tap to take a photo</span>
+      </div>
+      <img id="stageImage" alt="" hidden>
+      <span class="badge" id="stageBadge" hidden></span>
+    </div>
+
+    <div class="cover" id="cover">
+      <div><i class="sw residue"></i>Residue<b id="coverResidue">–</b></div>
+      <div><i class="sw canopy"></i>Canopy<b id="coverCanopy">–</b></div>
+      <div><i class="sw soil"></i>Soil<b id="coverSoil">–</b></div>
+    </div>
+
+    <div class="form">
+      <div class="label-row">
+        <input id="labelLetters" type="text" maxlength="4" placeholder="ASHB" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Label letters">
+        <span>–</span>
+        <input id="labelNumber" type="text" inputmode="numeric" maxlength="4" placeholder="0001" autocomplete="off" aria-label="Label number">
+        <label class="check"><input id="labelKeep" type="checkbox" checked>Keep, +1</label>
+      </div>
+      <input id="comment" type="text" maxlength="120" placeholder="Comment (optional)" autocomplete="off" aria-label="Comment">
+      <div class="buttons">
+        <button class="btn primary" id="btnCapture" type="button">Take photo</button>
+        <button class="btn" id="btnDiscard" type="button" hidden>Discard</button>
+        <button class="btn primary" id="btnSave" type="button" hidden>Save</button>
+      </div>
+    </div>
+    <input type="file" id="captureInput" accept="image/*" capture="environment" hidden>
+  </main>
+
+  <!-- Gallery -->
+  <main class="screen" id="screenGallery">
+    <div class="toolbar">
+      <span id="galleryCount">0 photos</span>
+      <button class="btn small" id="btnZip" type="button">Download ZIP</button>
+      <button class="btn small danger" id="btnClear" type="button">Delete all</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="galleryEmpty">No photos yet.</p>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab active" id="tabCapture" type="button">Capture</button>
+    <button class="tab" id="tabGallery" type="button">Gallery <span id="tabCount"></span></button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="../app/vendor/ort.webgpu.min.js"></script>
+<script src="../app/vendor/jszip.min.js"></script>
+<script src="../app/vendor/FileSaver.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
