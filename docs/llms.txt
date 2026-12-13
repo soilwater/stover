@@ -19,8 +19,19 @@ In Python:
 
 ```python
 import stover
-rows = stover.cover("path/to/photos")   # one dictionary per photo
+rows = stover.cover("path/to/photos")          # one dictionary per photo
+mask = stover.mask("path/to/photos/plot_1.jpg")  # 1024 x 1024 array: 0 soil, 1 canopy, 2 residue
 ```
+
+## Masks
+
+To also save the mask of each photo, add `--masks` and a folder:
+
+```
+stover path/to/photos --csv cover.csv --masks path/to/masks
+```
+
+Each mask is a 1024 x 1024 PNG file named after its photo (`plot_1.jpg` gives `plot_1_mask.png`). Pixel values are 0 for soil, 1 for canopy, and 2 for residue. The file has a color palette, so it displays with soil in maroon, canopy in green, and residue in yellow. Show a mask next to its photo when the user wants to see what was classified.
 
 ## What the photos should be
 

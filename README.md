@@ -9,6 +9,8 @@ reports residue cover, canopy cover, and total ground cover.
   the phone, also with no connection)
 - **Windows app:** `Stover-<version>-setup.exe` on the [Releases](https://github.com/soilwater/stover/releases) page.
   It classifies photos and videos and uses the computer's graphics card when there is one.
+- **Python package:** `pip install stover`, then `stover my_photos --csv cover.csv` measures a folder of photos from
+  the command line. See [PyPI](https://pypi.org/project/stover/) and the `python/` folder.
 - **Dataset v1:** 5,000 images at 1024 x 1024 with pixel labels, as five zip files:
   [dataset-v1](https://github.com/soilwater/stover/releases/tag/dataset-v1), also on
   [Hugging Face](https://huggingface.co/datasets/apatrig/stover)

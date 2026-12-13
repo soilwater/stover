@@ -33,8 +33,21 @@ In Python:
 ```python
 import stover
 
-rows = stover.cover("my_photos")
+rows = stover.cover("my_photos")        # one dictionary per photo
+mask = stover.mask("my_photos/plot_1.jpg")   # 1024 x 1024 array: 0 soil, 1 canopy, 2 residue
 ```
+
+## Masks
+
+Add `--masks` and a folder name to also save the mask of each photo:
+
+```
+stover my_photos --masks my_masks
+```
+
+Each mask is a 1024 x 1024 PNG file named after its photo, such as `plot_1_mask.png`. Pixel values are 0 for soil,
+1 for canopy and 2 for residue. The file opens in any image viewer with soil in maroon, canopy in green and residue
+in yellow.
 
 ## Photos
 

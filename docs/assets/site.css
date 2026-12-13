@@ -195,6 +195,8 @@ h1 {
 .get h3 { font-family: var(--display); font-size: 21px; font-weight: 600; }
 .get .meta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
 .get p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text-2); }
+#get .two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
+.get .cmd { margin: 0; padding: 12px 14px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-family: var(--mono); font-size: 13.5px; color: var(--text); overflow-x: auto; }
 .get .btn { align-self: flex-start; }
 .get .btns { display: flex; flex-wrap: wrap; gap: 10px; }
 
