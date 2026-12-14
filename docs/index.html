@@ -40,16 +40,7 @@
     <div class="pill"><span class="swatches"><i style="background:var(--residue)"></i><i style="background:var(--canopy)"></i><i style="background:var(--soil)"></i></span>Pixel-level ground cover</div>
     <h1>Crop residue cover from a single photo.</h1>
     <p>Stover classifies every pixel of a downward-facing field photo as crop residue, green canopy cover, or bare soil.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="https://github.com/soilwater/stover/releases" data-download>
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="2" y="2" width="9.5" height="9.5"/><rect x="12.5" y="2" width="9.5" height="9.5"/><rect x="2" y="12.5" width="9.5" height="9.5"/><rect x="12.5" y="12.5" width="9.5" height="9.5"/></svg>
-        Download for Windows
-      </a>
-      <a class="btn btn-ghost" href="app/">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
-        Open the web app
-      </a>
-    </div>
+    <p>Applications include quantifying residue cover after tillage and planting, soil erosion and water conservation studies, soil evaporation studies, soil carbon studies, and ground truth for satellite and drone estimates of ground cover.</p>
     <p class="fine">Developed by the Soil Water Processes Lab · Kansas State University, Department of Agronomy</p>
   </div>
 
@@ -73,15 +64,6 @@
     <div class="hero-dots" id="hero-dots" role="group" aria-label="Example photos"></div>
     <p class="fine">Total ground cover is residue plus canopy.</p>
   </figure>
-</section>
-
-<!-- Applications -->
-<section id="applications" class="wrap section">
-  <div class="head">
-    <div class="eyebrow">Applications</div>
-    <h2>Where ground cover matters</h2>
-    <p class="lead">Applications include quantifying residue cover after tillage and planting, soil erosion and water conservation studies, soil evaporation studies, soil carbon studies, and ground truth for satellite and drone estimates of ground cover.</p>
-  </div>
 </section>
 
 <!-- Dataset, with example tiles -->
@@ -189,7 +171,7 @@
         <div><h3>Stover on the web</h3><div class="meta">Chrome or Edge · installable · works offline</div></div>
       </div>
       <p>Runs in your browser with nothing to install. Use Install App to add it to your computer and use it offline.</p>
-      <a class="btn btn-ghost" href="app/">
+      <a class="btn btn-primary" href="app/">
         Open the web app
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
       </a>
@@ -200,7 +182,7 @@
         <div><h3>Stover on the phone</h3><div class="meta">Phone · installable · works offline</div></div>
       </div>
       <p>Take photos along a transect and get residue, canopy, and soil cover on the spot. Each photo keeps its label, time, and coordinates.</p>
-      <a class="btn btn-ghost" href="mobile/">
+      <a class="btn btn-primary" href="mobile/">
         Open the phone app
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
       </a>
@@ -208,12 +190,10 @@
     <div class="get">
       <div class="get-head">
         <i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ecebe4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l5 5-5 5"/><path d="M12 18h7"/></svg></i>
-        <div><h3>Stover for Python</h3><div class="meta">Command line · Python · works offline</div></div>
+        <div><h3>Stover for Python</h3><div class="meta">pip install stover · works offline</div></div>
       </div>
       <p>Measure a folder of photos from the command line or from your own code. AI assistants that can run commands can use it too.</p>
-      <pre class="cmd">pip install stover
-stover my_photos --csv cover.csv</pre>
-      <a class="btn btn-ghost" href="https://pypi.org/project/stover/">
+      <a class="btn btn-primary" href="https://pypi.org/project/stover/">
         See it on PyPI
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
       </a>
