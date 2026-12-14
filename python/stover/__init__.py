@@ -17,8 +17,8 @@ except ImportError:
 
 __version__ = "0.2.0"
 
-CITATION = ("Patrignani, A., Bisheh, M., & Nahitiya, D. (in press). Segmenting crop residue, canopy, and soil "
-            "in field images: An open dataset and the Stover tool. Agronomy Journal. "
+CITATION = ("Patrignani, A., Bisheh, M., & Nahitiya, D. (2026). Segmenting crop residue, canopy, and soil "
+            "in field images: An open dataset and the Stover tool. Agronomy Journal, e70657. "
             "https://doi.org/10.1002/agj2.70657")
 
 MODELS = ("v2.0", "v3.0")              # v2.0 is the full model, v3.0 is smaller and about three times faster

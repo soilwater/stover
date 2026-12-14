@@ -1,7 +1,7 @@
 // Stover (phone app): caches the app, the model and the libraries so it works with no connection.
 // Change CACHE_VERSION whenever a file below changes, so installed copies get the new files.
 
-const CACHE_VERSION = 'stover-mobile-v1.0.0';
+const CACHE_VERSION = 'stover-mobile-v1.0.0-r2';
 
 const PRECACHE_URLS = [
   './',

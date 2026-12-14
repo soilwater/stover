@@ -291,7 +291,8 @@ button, input { font-family: inherit; color: inherit; }
 .about p { font-size: 15px; line-height: 1.5; }
 .about-rows { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: baseline; font-size: 14px; }
 .about-rows span { font-weight: 700; white-space: nowrap; }
-.about-rows b { font-weight: 400; }
+.about-rows b { font-weight: 400; overflow-wrap: anywhere; }
+.about-rows a { color: inherit; }
 .about-logo { width: 150px; height: auto; display: block; }
 
 /* Narrow phones: keep the title clear of the header controls */

@@ -66,8 +66,8 @@ Two models come with the package:
 
 Please cite the paper when you report results from Stover:
 
-> Patrignani, A., Bisheh, M., & Nahitiya, D. (in press). Segmenting crop residue, canopy, and soil in field images:
-> An open dataset and the Stover tool. *Agronomy Journal*. https://doi.org/10.1002/agj2.70657
+> Patrignani, A., Bisheh, M., & Nahitiya, D. (2026). Segmenting crop residue, canopy, and soil in field images:
+> An open dataset and the Stover tool. *Agronomy Journal*, e70657. https://doi.org/10.1002/agj2.70657
 
 ## License
 
