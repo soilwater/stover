@@ -7,8 +7,8 @@
 'use strict';
 
 // ── Constants ─────────────────────────────────────────────────────────
-const VERSION          = '1.1.0';
-const MODELS           = { 'v2.0': './model.onnx', 'v1.0': './model_v1.0.onnx' };   // model menu; the first is the default
+const VERSION          = '1.2.0';
+const MODELS           = { 'v3.0': './model_v3.0.onnx', 'v2.0': './model_v2.0.onnx', 'v1.0': './model_v1.0.onnx' };   // model menu; the first is the default
 const NET_SIDE         = 1024;  // model input/output side (~1 mm per pixel for a 1 m x 1 m frame)
 const DISPLAY_MAX_SIDE = 800;   // px — on-screen preview cap (longest side)
 const THUMB_MAX_SIDE   = 96;    // px — thumbnail size in results table

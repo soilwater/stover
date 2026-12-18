@@ -6,7 +6,7 @@
 //
 // Bump CACHE_VERSION whenever you deploy a new build so users get fresh files.
 
-const CACHE_VERSION = 'stover-app-v1.1.0-r5';
+const CACHE_VERSION = 'stover-app-v1.2.0-r1';
 
 const PRECACHE_URLS = [
   './',
@@ -14,7 +14,7 @@ const PRECACHE_URLS = [
   './styles.css',
   './app.js',
   './manifest.webmanifest',
-  './model.onnx',
+  './model_v3.0.onnx',
   './vendor/exif.js',
   './vendor/jszip.min.js',
   './vendor/FileSaver.js',
