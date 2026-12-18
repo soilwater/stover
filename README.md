@@ -22,6 +22,21 @@ reports residue cover, canopy cover, and total ground cover.
 
 Labels are PNG files with one value per pixel: 0 soil, 1 plant (green canopy), 2 residue.
 
+## About dataset v1
+
+- **Images:** 4,700 field photos and 300 synthetic images made by pasting residue and plants onto photos of bare soil.
+- **Where:** production fields and experimental plots at Kansas State University experiment stations.
+- **Residue:** corn, grain sorghum, soybean, sunflower, and winter wheat.
+- **View:** the camera points straight down from 0.8 to 1.2 m above the ground. Each image covers about 1 m x 1 m, or
+  about 1 mm per pixel.
+- **Labels:** every pixel has a class. Over the whole dataset, 53.3% of the pixels are residue, 42.3% are soil, and 4.5%
+  are plant.
+- **Split used in the paper:** 3,969 images for training, 505 for validation, and 526 for testing.
+- **Limits:** all photos are from Kansas. The residue is flat or nearly flat on the soil, and residue hidden
+  under a canopy is not labeled.
+
+The paper describes how the images were collected and labeled.
+
 ## Cite
 
 Please cite the paper when you use the apps, the model, or the dataset:

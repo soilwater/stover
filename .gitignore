@@ -7,6 +7,7 @@
 /image_data/
 /label_data/
 /manuscript/
+/outreach/
 
 __pycache__/
 *.pyc
