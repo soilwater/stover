@@ -15,20 +15,20 @@ try:                                    # iPhone photos (.heic), only if pillow-
 except ImportError:
     pass
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 CITATION = ("Patrignani, A., Bisheh, M., & Nahitiya, D. (2026). Segmenting crop residue, canopy, and soil "
             "in field images: An open dataset and the Stover tool. Agronomy Journal, e70657. "
             "https://doi.org/10.1002/agj2.70657")
 
-MODELS = ("v2.0", "v3.0")              # v2.0 is the full model, v3.0 is smaller and about three times faster
+MODELS = ("v3.0", "v2.0")              # v3.0 is the default, v2.0 is the larger model
 IMAGE_TYPES = (".jpg", ".jpeg", ".png", ".heic", ".heif", ".tif", ".tiff", ".bmp", ".webp")
 SIDE = 1024                             # the models classify 1024 x 1024 pixel images
 MASK_COLORS = [165, 42, 42,  0, 200, 0,  255, 212, 0]   # soil maroon, canopy green, residue yellow
 COLUMNS = ["file", "residue", "canopy", "soil", "total_cover", "model"]
 
 
-def load_model(version="v2.0"):
+def load_model(version="v3.0"):
     """Open one of the models that come with the package."""
     path = Path(__file__).with_name(f"model_{version}.onnx")
     return ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
@@ -46,12 +46,12 @@ def classify(session, photo):
     return scores[0].argmax(axis=0).astype(np.uint8)
 
 
-def mask(photo, model="v2.0"):
+def mask(photo, model="v3.0"):
     """Class of every pixel of one photo: a 1024 x 1024 array with 0 for soil, 1 for canopy and 2 for residue."""
     return classify(load_model(model), photo)
 
 
-def cover(photos, model="v2.0", masks=None):
+def cover(photos, model="v3.0", masks=None):
     """Cover (%) of each photo. `photos` is a photo or a folder of photos. Returns one dictionary per photo.
     With `masks`, the mask of each photo is also saved in that folder as a PNG file."""
     photos = Path(photos)
@@ -83,8 +83,8 @@ def main():
     parser.add_argument("photos", help="a photo or a folder of photos")
     parser.add_argument("--csv", help="also save the table to this CSV file")
     parser.add_argument("--masks", help="also save the mask of each photo as a PNG file in this folder")
-    parser.add_argument("--model", choices=MODELS, default="v2.0",
-                        help="v2.0 is the full model (default), v3.0 is smaller and faster")
+    parser.add_argument("--model", choices=MODELS, default="v3.0",
+                        help="v3.0 is the default, v2.0 is the larger model")
     args = parser.parse_args()
 
     rows = cover(args.photos, args.model, args.masks)

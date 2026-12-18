@@ -58,9 +58,9 @@ JPEG, PNG, TIFF, BMP and WebP files work. For iPhone HEIC files, also run `pip i
 
 Two models come with the package:
 
-- **v2.0** is the full model and the default.
-- **v3.0** is a smaller model that runs about three times faster and is nearly as accurate. Use it on older or
-  slower computers, or for large sets of photos: `stover my_photos --model v3.0`
+- **v3.0** is the default. It is a smaller and faster network with accuracy similar to v2.0.
+- **v2.0** is the larger model. If v3.0 does not give good results for your photos, try v2.0:
+  `stover my_photos --model v2.0`
 
 ## Cite
 

@@ -45,13 +45,13 @@ Two models come with the package. Both classify 1024 x 1024 pixel images.
 
 | Model | Size | Time per photo | Pixel accuracy | Mean IoU | Residue cover error |
 |---|---|---|---|---|---|
-| v2.0 (default) | 70 MB | about 1.7 s | 96.3% | 0.928 | ±2.8 |
-| v3.0 | 9 MB | about 0.5 s | 95.9% | 0.920 | ±2.9 |
+| v3.0 (default) | 9 MB | about 0.5 s | 95.9% | 0.920 | ±2.9 |
+| v2.0 | 70 MB | about 1.7 s | 96.3% | 0.928 | ±2.8 |
 
 Times are for a recent desktop processor. Accuracy is for the same held-out test images for both models. Cover error is the range that contains the error of 95% of the test images.
 
-- Use v2.0 unless there is a reason not to. It is the more accurate model.
-- Use v3.0 with `--model v3.0` on an older or slower computer, on a laptop running on battery, or when there are many photos and the user is waiting. The results are close to those of v2.0.
+- Use v3.0, the default, for most photos. It is about three times faster than v2.0, and its results are close to those of v2.0.
+- If v3.0 does not give good results, try v2.0 with `--model v2.0`. Signs of poor results are masks that do not match the photo, for example soil or plants classified as residue, or cover values that the user says do not match what they see in the field.
 - Use the same model for all the photos of one study, and report which one.
 
 ## Cite
