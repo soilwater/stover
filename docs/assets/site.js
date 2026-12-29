@@ -112,6 +112,9 @@ document.getElementById('view').addEventListener('click', (e) => {
   grid.querySelectorAll('.flip').forEach((t) => t.classList.remove('flip'));
 });
 
+// ── Count clicks on the Windows download button in Google Analytics ──
+document.querySelectorAll('[data-download]').forEach((a) => a.addEventListener('click', () => gtag('event', 'desktop_download')));
+
 // ── Windows download: the newest GitHub release that has an installer (version and size), else the Releases page ──
 // The dataset is published as releases of the same repository, so the newest release is not always an app.
 fetch('https://api.github.com/repos/soilwater/stover/releases')

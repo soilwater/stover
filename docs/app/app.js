@@ -743,6 +743,7 @@ async function processBatch() {
 
       state.batchResults.push(result);
       appendResultRow(result);
+      if (typeof gtag === 'function') gtag('event', 'image_analyzed_web');   // a count for Google Analytics, nothing about the image
       dom.resultsCount.textContent = String(state.batchResults.length);
       if (state.batchResults.length === 1) dom.resultsSection.hidden = false;
 

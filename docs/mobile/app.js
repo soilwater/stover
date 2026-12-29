@@ -11,6 +11,7 @@ const CLASSES     = [['residue', 'Residue'], ['canopy', 'Canopy'], ['soil', 'Soi
 const DB_NAME = 'StoverMobileDB', STORE = 'captures';
 const LABEL_KEY = 'stover-mobile_label';
 const THEME_KEY = 'stover-mobile_theme';     // also read at the top of index.html
+const COUNT_KEY = 'stover-mobile_uncounted'; // photos analyzed but not yet counted in Google Analytics
 
 const $ = (id) => document.getElementById(id);
 const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -145,6 +146,20 @@ function classifyInTurn(canvas) {
   return run;
 }
 
+// ── Photo counter ────────────────────────────────────────────────────────────
+
+// Google Analytics gets one event per photo analyzed and nothing about the photo. Photos analyzed with no
+// connection are added up on the phone and counted the next time the app is opened with one.
+function countPhotos(n) {
+  try {
+    const waiting = Number(localStorage.getItem(COUNT_KEY)) + n;
+    const online = navigator.onLine && window.google_tag_manager;
+    if (online) for (let i = 0; i < waiting; i++) gtag('event', 'image_analyzed_mobile');
+    localStorage.setItem(COUNT_KEY, online ? 0 : waiting);
+  } catch (_) {}
+}
+window.addEventListener('load', () => countPhotos(0));
+
 // ── GPS ──────────────────────────────────────────────────────────────────────
 
 function startGPS() {
@@ -229,6 +244,7 @@ async function handlePhoto(file) {
     $('reviewModal').classList.add('active');
     await modelReady;
     const result = await classifyInTurn(canvas);
+    countPhotos(1);
     const maskBlob = await canvasToBlob(result.mask, 'image/png');
     if (pending !== shot) return;     // discarded meanwhile
     shot.maskBlob = maskBlob;
