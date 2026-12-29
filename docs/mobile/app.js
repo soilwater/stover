@@ -1,8 +1,8 @@
 // Stover (phone app): take a photo, measure residue, canopy and soil cover on the phone, keep it with a label,
 // time and coordinates. Everything stays on the device (IndexedDB) until it is downloaded as a ZIP.
 
-const APP_VERSION = '1.0.0';
-const MODEL_NAME  = 'v3.0';
+const APP_VERSION = '1.1.0';
+const MODEL_NAME  = 'v4.0';
 const MODEL_URL   = './model.onnx';
 const VENDOR_URL  = new URL('../app/vendor/', location.href).href;
 const NET_SIDE    = 1024;                      // model input side, about 1 mm per pixel for a 1 m x 1 m frame

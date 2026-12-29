@@ -41,17 +41,20 @@ Each mask is a 1024 x 1024 PNG file named after its photo (`plot_1.jpg` gives `p
 
 ## Models
 
-Two models come with the package. Both classify 1024 x 1024 pixel images.
+Three models come with the package. All classify 1024 x 1024 pixel images.
 
-| Model | Size | Time per photo | Pixel accuracy | Mean IoU | Residue cover error |
-|---|---|---|---|---|---|
-| v3.0 (default) | 9 MB | about 0.5 s | 95.9% | 0.920 | ±2.9 |
-| v2.0 | 70 MB | about 1.7 s | 96.3% | 0.928 | ±2.8 |
+| Model | Size | Time per photo |
+|---|---|---|
+| v4.0 (default) | 10 MB | about 0.5 s |
+| v3.0 | 9 MB | about 0.5 s |
+| v2.0 | 70 MB | about 1.7 s |
 
-Times are for a recent desktop processor. Accuracy is for the same held-out test images for both models. Cover error is the range that contains the error of 95% of the test images.
+Times are for a recent desktop processor.
 
-- Use v3.0, the default, for most photos. It is about three times faster than v2.0, and its results are close to those of v2.0.
-- If v3.0 does not give good results, try v2.0 with `--model v2.0`. Signs of poor results are masks that do not match the photo, for example soil or plants classified as residue, or cover values that the user says do not match what they see in the field.
+On test images that were not used for training, v4.0 classifies 95.6% of the pixels correctly (mean IoU 0.916). In 95% of those images its cover error is within ±3.3 for residue, ±0.6 for canopy and ±3.3 for soil. Earlier models have larger residue and soil errors on the same images.
+
+- Use v4.0, the default, for most photos. It is about three times faster than v2.0, and it handles stones better than v3.0.
+- If v4.0 does not give good results, try v2.0 with `--model v2.0`. Signs of poor results are masks that do not match the photo, for example soil or plants classified as residue, or cover values that the user says do not match what they see in the field.
 - Use the same model for all the photos of one study, and report which one.
 
 ## Cite
