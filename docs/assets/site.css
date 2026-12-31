@@ -218,8 +218,7 @@ h1 {
 /* Footer */
 footer { border-top: 1px solid var(--line); }
 footer .wrap { padding-top: 32px; padding-bottom: 40px; display: flex; flex-wrap: wrap; align-items: center;
-               justify-content: space-between; gap: 16px; font-size: 13.5px; color: var(--text-3); }
-footer .brand-sm { display: flex; align-items: center; gap: 10px; }
+               justify-content: space-between; gap: 16px; font-size: 13.5px; line-height: 1.35; color: var(--text-3); }
 
 @media (max-width: 480px) {
   .wrap { padding-left: 16px; padding-right: 16px; }
